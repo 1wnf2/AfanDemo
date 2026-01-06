@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:beans="http://www.springframework.org/schema/beans"
+    xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:mvc="http://www.springframework.org/schema/mvc"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-5.3.xsd
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-5.3.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-5.3.xsd
+    ">
+
+    <!-- 关键配置：开启Spring MVC注解驱动，使@DateTimeFormat、@GetMapping等注解生效 -->
+    <mvc:annotation-driven/>
+    <!-- 修改：补充 config 包，扫描 SwaggerConfig 配置类 -->
+    <context:component-scan base-package="org.test.demo.user.web,org.test.demo.user.config"/>
+    
+    <!-- 注解驱动配置 -->
+    <mvc:annotation-driven>
+        <mvc:message-converters>
+            <beans:bean class="org.springframework.http.converter.StringHttpMessageConverter">
+                <beans:constructor-arg value="UTF-8"/>
+            </beans:bean>
+            <beans:bean class="org.springframework.http.converter.ByteArrayHttpMessageConverter">
+            </beans:bean>
+        </mvc:message-converters>
+    </mvc:annotation-driven>
+    
+    <!-- 3. 视图解析器（支持 JSP 跳转） -->
+    <!--<beans:bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <beans:property name="prefix" value="/WEB-INF/views/main/"/>
+        <beans:property name="suffix" value=".jsp"/>
+    </beans:bean>-->
+    <beans:bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <beans:property name="prefix" value="/WEB-INF/views/main/"/>
+        <beans:property name="suffix" value=".jsp"/>
+    </beans:bean>
+
+    <mvc:redirect-view-controller path="/" redirect-url="/index.do"/>
+
+    <mvc:resources mapping="/js/**" location="/resources/js/"/>
+    <mvc:resources mapping="/css/**" location="/resources/css/"/>
+    <!--<mvc:resources mapping="/WEB-INF/**" location="/WEB-INF/"/>-->
+
+    <!-- Swagger静态资源映射-->
+    <mvc:resources mapping="swagger-ui.html" location="classpath:/META-INF/resources/"/>
+    <mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
+    <mvc:resources mapping="/doc.html" location="classpath:/META-INF/resources/"/>
+
+    <!-- 完善文件上传配置（你的原有 Bean，补充 maxUploadSize 实现 10MB 限制） -->
+    <beans:bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+        <beans:property name="maxUploadSize" value="10485760"/> <!-- 10MB，对应原 YML 配置 -->
+        <beans:property name="defaultEncoding" value="UTF-8"/> <!-- 补充编码配置，避免中文文件名乱码 -->
+    </beans:bean>
+    
+    <!-- 异常解析器 -->
+    <beans:bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">
+        <beans:property name="exceptionMappings">
+            <beans:props>
+                <beans:prop key="NullPointerException">null</beans:prop>
+                <beans:prop key="NumberFormatException">number</beans:prop>
+            </beans:props>
+        </beans:property>
+        <beans:property name="defaultErrorView" value="exception"/>
+        <beans:property name="statusCodes">
+            <beans:props>
+                <beans:prop key="number">500</beans:prop>
+                <beans:prop key="null">503</beans:prop>
+            </beans:props>
+        </beans:property>
+        <beans:property name="defaultStatusCode" value="404"/>
+    </beans:bean>
+</beans:beans>
